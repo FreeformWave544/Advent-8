@@ -8,9 +8,10 @@
 </head>
 <body>
     <p>Left Click Drag to Move<br />Right Click Drag to Pan<br />Scroll Wheel to Zoom</p>
-    <input type="file" id="file" accept="audio/*">
+    <input type="file" id="file" accept="audio/*,video/*">
     <button type="button" id="reset">Reset View!</button>
     <audio src="./Advent-8.mp3" id="audio" controls></audio>
+    <div style="position: absolute; top: 90%; border: 1px solid aliceblue; border-radius: 5px;"><video id="url" controls width="400" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);" hidden></video></div>
     <canvas class="webgl"></canvas>
     <!-- <canvas id="canvas" width="100vw" height="100vh"></canvas> -->
 

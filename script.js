@@ -4,7 +4,7 @@ import { randFloat } from 'three/src/math/MathUtils.js';
 
 const file = document.getElementById("file");
 const audio = document.getElementById("audio");
-
+const video = document.getElementById("url")
 const canvas = document.querySelector('canvas.webgl')
 
 const scene = new THREE.Scene()
@@ -33,10 +33,68 @@ let audioCtx;
 let analyzer;
 let data;
 
-file.onchange = () => {
+let audioSource;
+let videoSource;
+let isDrawing = false;
+
+file.onchange = async () => {
     if (!file.files.length) return;
-    audio.src = URL.createObjectURL(file.files[0]);
-    audio.volume = 0.5
+
+    const selected = file.files[0];
+    const url = URL.createObjectURL(selected);
+
+    console.log("Selected:", selected.name, selected.type);
+
+    audio.pause();
+    video.pause();
+    video.hidden = true
+    if (selected.type.startsWith("video/")) {
+        audio.pause();
+        video.removeAttribute("hidden")
+        video.src = url;
+        video.load();
+
+        if (!audioCtx) {
+            audioCtx = new AudioContext();
+
+            analyzer = audioCtx.createAnalyser();
+            analyzer.fftSize = 1024;
+            analyzer.smoothingTimeConstant = 0.8;
+
+            data = new Uint8Array(analyzer.frequencyBinCount);
+
+            analyzer.connect(audioCtx.destination);
+        }
+
+        if (!videoSource) {
+            videoSource = audioCtx.createMediaElementSource(video);
+            videoSource.connect(analyzer);
+        }
+
+        await audioCtx.resume();
+
+        try {
+            await video.play();
+        } catch (err) {
+            console.error("Video playback failed:", err);
+        }
+
+        if (!isDrawing) {
+            isDrawing = true;
+            draw();
+        }
+
+        return;
+    } else if (selected.type.startsWith("audio/")) {
+        audio.src = url;
+        audio.load();
+
+        try {
+            await audio.play();
+        } catch (err) {
+            console.error("Audio playback failed:", err);
+        }
+    }
 };
 
 const bars = [];
@@ -52,7 +110,6 @@ for (let i = 0; i < barC; i++) {
     scene.add(bar);
     bars.push(bar);
 };
-
 
 audio.onplay = async () => {
     if (!audioCtx) {
@@ -154,7 +211,6 @@ function onMouseMove(event) {
 
     raycaster.setFromCamera(mouse, camera);
 
-    // Find mouse position on z = 0
     raycaster.ray.intersectPlane(particlePlane, cursor);
 
     const positions = particlesGeometry.attributes.position;
