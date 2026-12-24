@@ -55,3 +55,35 @@ input:focus {
     outline: 1px solid #000;
     outline: -webkit-focus-ring-color auto 2px;
 }
+
+audio {
+  display: block;
+  width: 100%;
+  max-width: 250px;
+  background-color: #fef08a65;
+  border: 2px solid #3a103b65;
+  border-radius: 50px;
+  padding: 4px;
+  box-shadow: 3px 3px 0px #4e066b65;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+audio:hover {
+  transform: translate(-0px, -2px);
+  box-shadow: 7px 7px 0px #18181b;
+}
+
+audio::-webkit-media-controls-panel {
+  background-color: #fef08a65;
+}
+
+audio::-webkit-media-controls-play-button {
+  background-color: #4ade8065;
+  border-radius: 50%;
+}
+
+audio::-webkit-media-controls-current-time-display,
+audio::-webkit-media-controls-time-remaining-display {
+  font-weight: 700;
+  color: #18181b;
+}
